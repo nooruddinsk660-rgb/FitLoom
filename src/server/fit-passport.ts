@@ -83,8 +83,14 @@ export async function getFitForProduct(userId: string, product: ProductRow, colo
 export async function getFitReport(userId: string, product: ProductRow, colour?: string): Promise<FitReport> {
   const [row, feedback] = await Promise.all([db.fitProfile.findUnique({ where: { userId } }), db.fitFeedback.findMany({ where: { userId } })]);
   const profile = row ? toDTO(row) : emptyProfile();
-  const result = recommendSize({ body: profileToBody(profile), preferredFit: profileFit(profile),
+  const body = profileToBody(profile);
+  const preferredFit = profileFit(profile);
+  const result = recommendSize({ body, preferredFit,
     history: feedback.map((f) => ({ brand: f.brand, sizeOrder: f.sizeOrder, outcome: f.outcome as Outcome })), product: toProductFit(product, colour) });
-  return { result, basedOn: { profileUpdatedAt: row?.updatedAt.toISOString() ?? null, purchases: feedback.length,
-    hasMeasurements: profile.chestCm != null || profile.shoulderCm != null } };
+  return {
+    result,
+    basedOn: { profileUpdatedAt: row?.updatedAt.toISOString() ?? null, purchases: feedback.length,
+      hasMeasurements: profile.chestCm != null || profile.shoulderCm != null },
+    lens: { body, preferredFit: preferredFit ?? null },
+  };
 }

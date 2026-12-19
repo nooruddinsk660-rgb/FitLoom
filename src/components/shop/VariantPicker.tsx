@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { cn, inr } from "@/lib/cn";
 import { colourHex } from "@/lib/colours";
 import type { PublicProduct } from "@/domain/catalogue/mappers";
+import { FitLens } from "@/components/fit-lens/FitLens";
 import { FitPanel } from "./FitPanel";
 import { PurchaseActions } from "./PurchaseActions";
 import { useFit } from "./useFit";
@@ -73,6 +74,20 @@ export function VariantPicker({ product, signedIn = false, wishlisted = false }:
 
       <FitPanel state={fit.state} slug={product.slug} onRetry={fit.retry}
         onPick={(s) => { if (variantOf(s)?.inStock) setSize(s); }} canPick={(s) => !!variantOf(s)?.inStock} />
+
+      {fit.state.status === "ready" && fit.state.data.lens && (() => {
+        const activeSize = size ?? suggested ?? chart[0]?.size;
+        const g = activeSize ? variantOf(activeSize) : undefined;
+        if (!g || (g.chestCm == null && g.shoulderCm == null)) return null;
+        return (
+          <FitLens
+            body={fit.state.data.lens.body}
+            garment={{ size: g.size, chestCm: g.chestCm, shoulderCm: g.shoulderCm }}
+            cut={product.cut as "slim" | "regular" | "relaxed"}
+            preferredFit={fit.state.data.lens.preferredFit}
+          />
+        );
+      })()}
 
       {viewerRows.length >= 2 && <SizeViewer colourName={colour} colourHex={colourHex(colour)} rows={viewerRows} size={size} />}
 

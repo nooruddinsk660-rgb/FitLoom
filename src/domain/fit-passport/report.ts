@@ -1,8 +1,9 @@
-import type { FitResult } from "@/domain/fit-engine/types";
+import type { BodyMeasurements, FitPref, FitResult } from "@/domain/fit-engine/types";
 
 export interface FitReport {
   result: FitResult;
   basedOn: { profileUpdatedAt: string | null; purchases: number; hasMeasurements: boolean };
+  lens?: { body: BodyMeasurements; preferredFit: FitPref | null };
 }
 
 /** Plain-language meaning of each confidence level. Mirrors the engine: high needs a measurement match and at least 85% of the evidence weight; medium needs a measurement match or 40%; otherwise low. */

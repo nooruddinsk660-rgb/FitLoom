@@ -5,12 +5,33 @@ import { CATEGORIES } from "@/domain/catalogue/categories";
 import { COLOUR_OPTIONS, DISLIKES, FABRICS, MEASURES, STYLES, USED_BY_ENGINE, type ProfileDTO } from "@/domain/fit-passport/model";
 import { ChipGroup } from "./ChipGroup";
 
-const input = "mt-1 h-11 w-full border border-line bg-paper px-3 outline-none focus:border-ink";
+const input = "mt-1 h-11 w-full border border-line bg-paper px-3 outline-none transition-colors focus:border-ink";
 const FITS = [["slim", "Slim", "Close to the body"], ["regular", "Regular", "Room to move"], ["relaxed", "Relaxed", "Loose and easy"]] as const;
 
-export function PassportForm({ profile, brandOptions }: { profile: ProfileDTO; brandOptions: string[] }) {
+export function PassportForm({
+  profile,
+  brandOptions,
+  historyCount,
+  consent,
+}: {
+  profile: ProfileDTO;
+  brandOptions: string[];
+  historyCount?: number;
+  consent?: boolean;
+}) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [liveFit, setLiveFit] = useState<string>(profile.preferredFit ?? "Not set");
+  const [liveMeasured, setLiveMeasured] = useState<number>(() => MEASURES.filter(([k]) => profile[k] != null).length);
+
+  function syncOverview(form: HTMLFormElement) {
+    setDirty(true);
+    const f = new FormData(form);
+    const fitVal = String(f.get("preferredFit") ?? "");
+    setLiveFit(fitVal || "Not set");
+    setLiveMeasured(MEASURES.filter(([k]) => String(f.get(k) ?? "").trim() !== "").length);
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -27,14 +48,38 @@ export function PassportForm({ profile, brandOptions }: { profile: ProfileDTO; b
       const res = await fetch("/api/fit-passport", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => null);
       if (!res.ok) { setMsg({ ok: false, text: data?.error ?? "Could not save. Please try again." }); return; }
+      setDirty(false);
       setMsg({ ok: true, text: data.memory === "failed" ? "Saved. We could not update your shopping memory this time; your next save will retry it."
         : data.memory === "saved" ? "Saved, and your preferences were added to your shopping memory." : "Saved." });
     } catch { setMsg({ ok: false, text: "Network error. Check your connection and try again." }); }
     finally { setPending(false); }
   }
 
+  const showLiveOverview = historyCount !== undefined && consent !== undefined;
+
   return (
-    <form onSubmit={submit} className="space-y-12">
+    <form onSubmit={submit} onChange={(e) => syncOverview(e.currentTarget)} className="space-y-12">
+      {showLiveOverview && (
+        <dl className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4" aria-live="polite">
+          <div className="bg-paper p-4">
+            <dt className="text-xs text-muted">Preferred fit</dt>
+            <dd className="mt-1 font-serif text-xl capitalize">{liveFit}</dd>
+          </div>
+          <div className="bg-paper p-4">
+            <dt className="text-xs text-muted">Measurements</dt>
+            <dd className="mt-1 font-serif text-xl">{liveMeasured} of {MEASURES.length}</dd>
+          </div>
+          <div className="bg-paper p-4">
+            <dt className="text-xs text-muted">Purchases noted</dt>
+            <dd className="mt-1 font-serif text-xl">{historyCount}</dd>
+          </div>
+          <div className="bg-paper p-4">
+            <dt className="text-xs text-muted">Memory</dt>
+            <dd className="mt-1 font-serif text-xl">{consent ? "On" : "Off"}</dd>
+          </div>
+        </dl>
+      )}
+
       <section aria-labelledby="prefs" className="space-y-8 border-t border-ink pt-6">
         <h2 id="prefs" className="text-3xl">Your style</h2>
         <fieldset>
@@ -43,8 +88,12 @@ export function PassportForm({ profile, brandOptions }: { profile: ProfileDTO; b
             {FITS.map(([v, label, hint]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="preferredFit" value={v} defaultChecked={profile.preferredFit === v} className="peer sr-only" />
-                <span className="block border border-line bg-paper p-4 peer-checked:border-claret peer-checked:ring-1 peer-checked:ring-claret peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-claret">
-                  <span className="block font-serif text-xl">{label}</span><span className="text-sm text-muted">{hint}</span>
+                <span className="block border border-line bg-paper p-4 transition-colors duration-150 hover:border-ink peer-checked:border-claret peer-checked:bg-claret-tint/40 peer-checked:ring-1 peer-checked:ring-claret peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-claret">
+                  <span className="flex items-center justify-between gap-2 font-serif text-xl">
+                    <span>{label}</span>
+                    {liveFit === v && <span aria-hidden="true" className="font-sans text-sm text-claret">✓</span>}
+                  </span>
+                  <span className="text-sm text-muted">{hint}</span>
                 </span>
               </label>
             ))}
@@ -68,7 +117,7 @@ export function PassportForm({ profile, brandOptions }: { profile: ProfileDTO; b
 
       <section aria-labelledby="meas" className="border-t border-ink pt-6">
         <h2 id="meas" className="text-3xl">Measurements</h2>
-        <p className="mt-2 max-w-prose text-sm text-muted">Optional. You never need them to browse or buy. They stay in your FitLoom account and are not sent to the AI memory. Today, chest and shoulder are used for shirt size suggestions; the rest are saved for future categories. All in centimetres.</p>
+        <p className="mt-2 max-w-prose text-sm text-muted">Optional. You never need them to browse or buy. They stay in your FitLoom account and are not sent to the AI memory. Today, chest and shoulder are used for shirt size suggestions and the Fit Lens; the rest are saved for future categories. All in centimetres.</p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {MEASURES.map(([k, label, min, max]) => (
             <label key={k} className="block text-sm">
@@ -79,8 +128,9 @@ export function PassportForm({ profile, brandOptions }: { profile: ProfileDTO; b
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending}>{pending ? "Saving" : "Save Fit Passport"}</Button>
+      <div className={dirty ? "sticky bottom-4 z-10 flex flex-wrap items-center gap-4 border border-ink bg-paper p-4" : "flex flex-wrap items-center gap-4"}>
+        <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save Fit Passport"}</Button>
+        {dirty && !pending && <span className="text-xs font-medium text-warn">Unsaved changes</span>}
         <p role="status" className={msg && !msg.ok ? "text-sm text-danger" : "text-sm text-muted"}>{msg?.text}</p>
       </div>
     </form>

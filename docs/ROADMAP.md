@@ -13,4 +13,4 @@
 12. Verified-purchase reviews (moderation, reports, aggregates) and explainable product comparison [done]
 13. Admin workspace. Part A: shell, dashboard, products, inventory, reviews, audit [done]. Part B: orders, shipping, delivery, cancel and refund, customers, roles [done]. Part C: coupons with server-enforced rules and admin CRUD, store settings (shipping, low-stock threshold, review moderation) [done]
 14. Policy pages [done], browser E2E tests on mobile and desktop [done]. Accessibility pass (axe, keyboard, zoom) [done], deployment, security and architecture docs [done]. Still open: screen-reader pass by a person
-3D: S1 Size viewer [done]. S4 Memory Constellation [done]. Next: S2 Fit Lens, then S3 Wardrobe Room
+3D: S1 Size viewer [done]. S4 Memory Constellation [done]. S2 Fit Lens [done]. Next: S3 Wardrobe Room
