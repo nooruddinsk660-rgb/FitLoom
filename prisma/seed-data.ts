@@ -1,4 +1,4 @@
-/** DEMO catalogue. Brands are fictional and every product is flagged isDemo. No photography is invented: add real images in admin. */
+/** DEMO catalogue. Brands are fictional and every product is flagged isDemo. Demo studio imagery lives in public/images/products/. */
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 // [slug, name, brand, category, subcategory, cut, fabric, stretch, mrp, price, colours, chestBase, shoulderBase, chestOffset]
 type Row = [string, string, string, string, string, "slim" | "regular" | "relaxed", string, number, number, number, string[], number | null, number | null, number];
@@ -23,7 +23,7 @@ export function buildCatalogue() {
     slug, name, brand, category, subcategory, cut, fabric, stretch,
     description: `${name} by ${brand}. Demo product for FitLoom.`,
     care: "Machine wash cold. Do not bleach. Warm iron.",
-    mrpPaise: mrp * 100, pricePaise: price * 100, taxPercent: 5, images: [] as string[], isDemo: true,
+    mrpPaise: mrp * 100, pricePaise: price * 100, taxPercent: 5, images: [`/images/products/${slug}.jpg`], isDemo: true,
     variants: colours.flatMap((colour, c) => SIZES.map((size, s) => ({
       sku: `${code(brand)}-${slug.toUpperCase().replace(/-/g, "").slice(0, 8)}-${code(colour)}-${size}`,
       size, sizeOrder: s, colour,
