@@ -2,6 +2,7 @@ import { renderToStaticMarkup as html } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ActivityPanel } from "./ActivityPanel";
 import { DangerZone } from "./DangerZone";
+import { MemoryConstellation } from "./MemoryConstellation";
 import { MemoryList } from "./MemoryList";
 import { MemorySummary } from "./MemorySummary";
 
@@ -39,3 +40,24 @@ describe("DangerZone", () => {
 });
 
 describe("MemorySummary", () => it("starts with the question as the button", () => expect(html(<MemorySummary />)).toContain("What do you remember about me?")));
+
+describe("MemoryConstellation", () => {
+  it("renders real memories with accessible labels, shapes legend and clash indicator", () => {
+    const out = html(<MemoryConstellation initial={page} />);
+    expect(out).toContain("Prefers regular fit");
+    expect(out).toContain("Wears size L");
+    expect(out).toContain("disagrees with another memory");
+    expect(out).toContain("Solid line: same type. Dashed line: saved the same day.");
+    expect(out).toContain("Showing 2 memories, 1 flagged for review");
+  });
+  it("shows an honest empty field when there are no memories", () => {
+    const out = html(<MemoryConstellation initial={{ items: [], total: 0, next: null, counts: {} }} />);
+    expect(out).toContain("Your memory field is empty");
+    expect(out).toContain("Showing 0 memories");
+  });
+  it("is honest when the memory service is unavailable", () => {
+    const out = html(<MemoryConstellation initial={null} />);
+    expect(out).toContain("Memory map unavailable right now");
+    expect(out).toContain("No placeholder memories");
+  });
+});

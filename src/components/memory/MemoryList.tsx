@@ -85,7 +85,7 @@ export function MemoryList({ initial }: { initial: MemoryPageView | null }) {
           {page.items.map((m) => {
             const d = detail[m.id];
             return (
-              <li key={m.id} className="py-4" aria-busy={busy === m.id}>
+              <li key={m.id} id={`mem-${m.id}`} className="scroll-mt-24 py-4" aria-busy={busy === m.id}>
                 {editing?.id === m.id ? (
                   <div>
                     <label htmlFor={`fix-${m.id}`} className="text-sm font-semibold">What is right instead?</label>

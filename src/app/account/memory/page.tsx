@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivityPanel } from "@/components/memory/ActivityPanel";
 import { DangerZone } from "@/components/memory/DangerZone";
+import { MemoryConstellation } from "@/components/memory/MemoryConstellation";
 import { MemoryList } from "@/components/memory/MemoryList";
 import { MemorySummary } from "@/components/memory/MemorySummary";
 import { MemorySwitch } from "@/components/concierge/MemorySwitch";
@@ -26,6 +27,7 @@ export default async function MemoryPage() {
       <div className="mt-8 border border-line bg-paper p-4"><MemorySwitch initial={o.consent} /></div>
 
       <section aria-labelledby="sum" className="mt-14"><H2 id="sum">What FitLoom remembers</H2><MemorySummary /></section>
+      <section aria-labelledby="map" className="mt-14"><H2 id="map">Memory map</H2><MemoryConstellation initial={o.memory} /></section>
       <section aria-labelledby="list" className="mt-14"><H2 id="list">Your memories</H2><MemoryList initial={o.memory} /></section>
       <section aria-labelledby="act" className="mt-14"><H2 id="act">Activity</H2><ActivityPanel rows={o.activity} /></section>
       <section aria-labelledby="exp" className="mt-14">
