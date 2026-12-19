@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { OUTCOME_LABEL } from "@/domain/fit-passport/model";
@@ -7,14 +8,16 @@ import type { HistoryEntry } from "@/server/fit-passport";
 const input = "mt-1 h-11 w-full border border-line bg-paper px-3 outline-none focus:border-ink";
 
 export function HistoryManager({ initial }: { initial: HistoryEntry[] }) {
+  const router = useRouter();
   const [entries, setEntries] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    setError(null); setPending(true);
+    setError(null); setMsg(null); setPending(true);
     const f = new FormData(form);
     try {
       const res = await fetch("/api/fit-passport/history", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -22,13 +25,16 @@ export function HistoryManager({ initial }: { initial: HistoryEntry[] }) {
       const data = await res.json().catch(() => null);
       if (!res.ok) { setError(data?.error ?? "Could not add this purchase."); return; }
       setEntries((x) => [data.entry, ...x]); form.reset();
+      setMsg(data.memory === "saved" ? "Added and saved to your shopping memory." : "Added.");
+      router.refresh();
     } catch { setError("Network error. Try again."); } finally { setPending(false); }
   }
 
   async function remove(id: string) {
     if (!window.confirm("Remove this purchase from your history?")) return;
+    setMsg(null);
     const res = await fetch(`/api/fit-passport/history/${id}`, { method: "DELETE" });
-    if (res.ok) setEntries((x) => x.filter((y) => y.id !== id)); else setError("Could not remove that entry.");
+    if (res.ok) { setEntries((x) => x.filter((y) => y.id !== id)); setMsg("Removed."); router.refresh(); } else setError("Could not remove that entry.");
   }
 
   return (
@@ -58,8 +64,9 @@ export function HistoryManager({ initial }: { initial: HistoryEntry[] }) {
         </label>
         <label className="block text-sm sm:col-span-3">Note (optional)<input name="note" maxLength={200} className={input} /></label>
         <div className="sm:col-span-3 flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="secondary" disabled={pending}>{pending ? "Adding" : "Add purchase"}</Button>
-          <p role="alert" className="text-sm text-danger">{error}</p>
+          <Button type="submit" variant="secondary" disabled={pending}>{pending ? "Adding…" : "Add purchase"}</Button>
+          {msg && <p role="status" className="text-sm font-medium text-ok">{msg}</p>}
+          {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         </div>
       </form>
     </section>

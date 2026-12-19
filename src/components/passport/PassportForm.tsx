@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { CATEGORIES } from "@/domain/catalogue/categories";
@@ -19,6 +20,7 @@ export function PassportForm({
   historyCount?: number;
   consent?: boolean;
 }) {
+  const router = useRouter();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -49,6 +51,7 @@ export function PassportForm({
       const data = await res.json().catch(() => null);
       if (!res.ok) { setMsg({ ok: false, text: data?.error ?? "Could not save. Please try again." }); return; }
       setDirty(false);
+      router.refresh();
       setMsg({ ok: true, text: data.memory === "failed" ? "Saved. We could not update your shopping memory this time; your next save will retry it."
         : data.memory === "saved" ? "Saved, and your preferences were added to your shopping memory." : "Saved." });
     } catch { setMsg({ ok: false, text: "Network error. Check your connection and try again." }); }
@@ -128,10 +131,10 @@ export function PassportForm({
         </div>
       </section>
 
-      <div className={dirty ? "sticky bottom-4 z-10 flex flex-wrap items-center gap-4 border border-ink bg-paper p-4" : "flex flex-wrap items-center gap-4"}>
+      <div className={dirty || msg ? "sticky bottom-4 z-10 flex flex-wrap items-center gap-4 border border-ink bg-paper p-4" : "flex flex-wrap items-center gap-4"}>
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save Fit Passport"}</Button>
         {dirty && !pending && <span className="text-xs font-medium text-warn">Unsaved changes</span>}
-        <p role="status" className={msg && !msg.ok ? "text-sm text-danger" : "text-sm text-muted"}>{msg?.text}</p>
+        <p role="status" className={msg && !msg.ok ? "text-sm font-medium text-danger" : msg?.ok ? "text-sm font-medium text-ok" : "text-sm text-muted"}>{msg?.text}</p>
       </div>
     </form>
   );
