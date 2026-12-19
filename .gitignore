@@ -1,0 +1,10 @@
+.env
+.env.local
+node_modules
+.next
+.env*.local
+tsconfig.tsbuildinfo
+*.log
+coverage
+playwright-report
+test-results

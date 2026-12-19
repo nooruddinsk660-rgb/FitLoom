@@ -1,0 +1,50 @@
+{
+  "name": "fitloom",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "test": "vitest run",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:db": "node scripts/test-db.mjs",
+    "e2e": "npm run build && playwright test",
+    "e2e:ci": "playwright test",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@prisma/client": "^5.22.0",
+    "autoprefixer": "^10.7.1",
+    "clsx": "^2.1.1",
+    "geniffy": "0.8.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.89.0",
+    "next": "^14.2.15",
+    "postcss": "^8.5.34",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^3.4.19",
+    "three": "0.187.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "0.187.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

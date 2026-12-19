@@ -1,0 +1,69 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fitloom
+          POSTGRES_PASSWORD: fitloom
+          POSTGRES_DB: fitloom_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fitloom"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://fitloom:fitloom@localhost:5432/fitloom_ci
+      DIRECT_URL: postgresql://fitloom:fitloom@localhost:5432/fitloom_ci
+      # CI-only throwaway values. Real secrets never belong in this file.
+      AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      ADMIN_EMAILS: admin@example.com
+      RAZORPAY_KEY_ID: rzp_test_ci
+      RAZORPAY_KEY_SECRET: ci_secret
+      RAZORPAY_WEBHOOK_SECRET: ci_webhook
+      CRON_SECRET: ci_cron
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: No secrets in the repo
+        run: |
+          test -z "$(git ls-files '.env' '.env.local' '.env.*.local')" || { echo "An env file is tracked"; exit 1; }
+          ! git grep -nE '(GENIFFY_API_KEY|RAZORPAY_KEY_SECRET|GEMINI_API_KEY|AUTH_SECRET)=[^[:space:]]+' -- . ':!.env.example' ':!.github' ':!README.md' ':!docs'
+      - run: npm ci
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build the database from the migrations, and fail if the schema has drifted from them
+        run: |
+          npx prisma migrate deploy
+          npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+      - name: Seed the demo catalogue
+        run: npm run db:seed
+      - run: npm run build
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (real build, real Postgres, mobile and desktop)
+        run: npm run e2e:ci
+      - name: Money-path and coupon integration tests (real Postgres)
+        run: npm run test:db
+      - name: Keep the browser report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

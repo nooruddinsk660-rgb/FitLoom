@@ -1,0 +1,13 @@
+# Local Postgres only. The app itself runs with `npm run dev`.
+#   docker compose up -d db
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fitloom
+      POSTGRES_PASSWORD: fitloom
+      POSTGRES_DB: fitloom
+    ports: ["5432:5432"]
+    volumes: ["fitloom-data:/var/lib/postgresql/data"]
+volumes:
+  fitloom-data:
