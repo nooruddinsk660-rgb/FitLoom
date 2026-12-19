@@ -15,7 +15,7 @@ export function ConsentToggle({ initial }: { initial: boolean }) {
     <section aria-labelledby="priv" className="border-t border-ink pt-6">
       <h2 id="priv" className="text-3xl">Memory and privacy</h2>
       <label className="mt-4 flex max-w-prose items-start gap-3">
-        <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="mt-1 h-4 w-4 accent-[#5E1A2B]" />
+        <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="mt-1 h-4 w-4 accent-[#6E1428]" />
         <span className="text-sm">Remember my preferences and fit outcomes to personalise recommendations.</span>
       </label>
       <ul className="mt-4 max-w-prose list-disc space-y-1 pl-5 text-sm text-muted">

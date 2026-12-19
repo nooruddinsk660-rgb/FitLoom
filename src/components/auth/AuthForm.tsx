@@ -37,7 +37,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
       </label>
       {signup && (
         <label className="flex items-start gap-3 text-sm">
-          <input name="consent" type="checkbox" className="mt-1 h-4 w-4 accent-[#5E1A2B]" />
+          <input name="consent" type="checkbox" className="mt-1 h-4 w-4 accent-[#6E1428]" />
           <span>Remember my shopping preferences and fit history to personalise recommendations. You can review, correct or erase this at any time.</span>
         </label>
       )}

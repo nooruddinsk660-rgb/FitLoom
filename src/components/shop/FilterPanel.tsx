@@ -6,7 +6,7 @@ import { CATEGORIES } from "@/domain/catalogue/categories";
 import type { ListParams } from "@/domain/catalogue/query";
 
 interface Facets { brands: string[]; sizes: string[]; colours: string[] }
-const box = "h-4 w-4 accent-[#5E1A2B]";
+const box = "h-4 w-4 accent-[#6E1428]";
 
 function Group({
   name,

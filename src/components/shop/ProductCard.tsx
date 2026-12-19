@@ -10,8 +10,18 @@ export function ProductCard({ p, rating, heading: Heading = "h3" }: { p: PublicP
   const colours = [...new Set(p.variants.map((v) => v.colour))];
   return (
     <Link href={`/product/${p.slug}`} className="group block focus-visible:outline-offset-4">
-      <div className="overflow-hidden border border-line bg-bone">
-        <ProductImage product={p} className="transition-transform duration-300 ease-out group-hover:scale-[1.02]" />
+      <div className="relative overflow-hidden border border-line bg-paper">
+        <ProductImage product={p} className="transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+        {p.discountPercent > 0 && (
+          <span className="absolute left-2.5 top-2.5 bg-ok px-2 py-0.5 text-[11px] font-semibold tracking-wide text-paper">
+            {p.discountPercent}% off
+          </span>
+        )}
+        {!p.inStock && (
+          <span className="absolute right-2.5 top-2.5 bg-ink px-2 py-0.5 text-[11px] font-medium text-paper">
+            Sold out
+          </span>
+        )}
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <p className="text-sm text-muted">{p.brand}</p>

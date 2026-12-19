@@ -6,7 +6,7 @@
 import { BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, HemisphereLight, Line, LineBasicMaterial, LineLoop, LineSegments, Mesh, MeshLambertMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
 import { SHIRT_TOPOLOGY, SPOTS, type SpotName } from "@/domain/3d/shirt";
 
-export const GROUND = "#F3EFE6", INK = "#1D1B19", CLARET = "#5E1A2B";
+export const GROUND = "#FAF7F2", INK = "#14110F", CLARET = "#6E1428";
 export interface View { yaw: number; pitch: number; zoom: number }
 export type ScreenSpots = Record<SpotName, { x: number; y: number }>;
 export interface SceneOptions {

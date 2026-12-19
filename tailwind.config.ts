@@ -5,9 +5,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        bone: "#F3EFE6", paper: "#FFFFFF", ink: "#1D1B19", muted: "#6B665D", line: "#DCD5C7",
-        claret: { DEFAULT: "#5E1A2B", dark: "#451220", tint: "#F1E4E7" },
-        ok: "#2F6B3F", warn: "#8A5A00", danger: "#A32222",
+        bone: "#FAF7F2",
+        paper: "#FFFFFF",
+        ink: "#14110F",
+        muted: "#5A534A",
+        line: "#E2DAD0",
+        claret: { DEFAULT: "#6E1428", dark: "#4B0D1B", tint: "#F7EAEF" },
+        ok: "#1F5B40",
+        warn: "#9C6200",
+        danger: "#A81E23",
       },
       fontFamily: {
         serif: ['"Newsreader Variable"', "Georgia", "serif"],

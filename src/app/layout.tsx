@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "FitLoom — fashion that understands your fit", template: "%s | FitLoom" },
   description: "Multi-brand Indian fashion with a personal fit history you control.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#F3EFE6" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FAF7F2" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const inAdmin = (headers().get("x-pathname") ?? "").startsWith("/admin"); // the admin workspace has its own chrome

@@ -12,7 +12,7 @@ export function MemorySwitch({ initial }: { initial: boolean }) {
   return (
     <div className="text-sm">
       <label className="flex items-center gap-3">
-        <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="h-4 w-4 accent-[#5E1A2B]" />
+        <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="h-4 w-4 accent-[#6E1428]" />
         <span>Use and update my shopping memory</span>
       </label>
       <p className="mt-1 text-xs text-muted">{on ? "Your preferences are recalled, and this chat is saved to your private memory." : "Nothing is recalled or saved. The concierge answers from the catalogue alone."}</p>

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const BADGE: Record<EaseStatus, { symbol: string; label: string; colorClass: string; stroke: string; pattern?: string }> = {
-  tight: { symbol: "!", label: "Tight", colorClass: "border-claret text-claret bg-claret-tint", stroke: "#5E1A2B", pattern: "url(#fit-lens-hatch)" },
+  tight: { symbol: "!", label: "Tight", colorClass: "border-claret text-claret bg-claret-tint", stroke: "#6E1428", pattern: "url(#fit-lens-hatch)" },
   target: { symbol: "✓", label: "On target", colorClass: "border-ink text-ink bg-paper", stroke: "#1D1B19" },
   loose: { symbol: "○", label: "Loose", colorClass: "border-warn text-warn bg-paper", stroke: "#8A5A00", pattern: "url(#fit-lens-dots)" },
 };
@@ -62,7 +62,7 @@ export function FitLens({ body, garment, cut, preferredFit }: Props) {
           >
             <defs>
               <pattern id="fit-lens-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="8" stroke="#5E1A2B" strokeWidth="1.5" strokeOpacity="0.45" />
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#6E1428" strokeWidth="1.5" strokeOpacity="0.45" />
               </pattern>
               <pattern id="fit-lens-dots" width="8" height="8" patternUnits="userSpaceOnUse">
                 <circle cx="4" cy="4" r="1.3" fill="#8A5A00" fillOpacity="0.55" />
@@ -82,7 +82,7 @@ export function FitLens({ body, garment, cut, preferredFit }: Props) {
             {/* Abstract bone tailor's dress form */}
             <path
               d={analysis.torsoPath}
-              fill="#F3EFE6"
+              fill="#FAF7F2"
               stroke="#1D1B19"
               strokeWidth="1.3"
               strokeOpacity="0.85"
